@@ -10,7 +10,9 @@ export const company = {
   phoneDisplay: "+880 1853-323749",
   phoneTel: "+8801853323749",
   whatsappNumber: "8801853323749",
-  email: null as string | null, // business email not created yet
+  email: "goprintbangladesh@gmail.com" as string | null,
+  instagram: "https://www.instagram.com/goprint_bangladesh",
+  youtube: "https://www.youtube.com/@GoPrintBangladesh",
   address: "Level-4, House 53-55, Road 3, Block-B, Niketan, Gulshan-1212, Dhaka",
   facebook: "https://www.facebook.com/Goprintbd",
   moq: 1000,
