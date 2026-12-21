@@ -1,0 +1,41 @@
+name: Publish deploy branch
+# Builds the static site (out/) and force-pushes it to the `deploy` branch.
+# cPanel Git Version Control pulls that branch and copies it into the goprintbangladesh.com docroot.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Add cPanel deploy file
+        run: |
+          cat > out/.cpanel.yml <<'EOF'
+          ---
+          deployment:
+            tasks:
+              - export DEPLOYPATH=/home/aamardok/goprintbangladesh.com/
+              - /bin/mkdir -p $DEPLOYPATH
+              - /bin/cp -R -f ./. $DEPLOYPATH
+          EOF
+          sed -i 's/^          //' out/.cpanel.yml
+      - name: Push deploy branch
+        working-directory: out
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git init -q -b deploy
+          git config user.name "deploy-bot"
+          git config user.email "deploy-bot@users.noreply.github.com"
+          git remote add origin "$URL"
+          if git fetch -q --depth=1 origin deploy; then git reset -q --soft FETCH_HEAD; fi
+          git add -A
+          if git diff --cached --quiet && git rev-parse -q --verify HEAD >/dev/null; then echo "no changes"; exit 0; fi
+          git commit -qm "Deploy ${{ github.sha }}"
+          git push "$URL" deploy
+
